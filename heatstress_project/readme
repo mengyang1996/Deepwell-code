@@ -1,1 +1,41 @@
-preprocessing_v14 is to plot all results, post processing is to calculate the heat index for each time stamp
+# Livestock Movement & Environmental Processing Pipeline
+
+This project utilizes two Python scripts to clean raw livestock tracking logs (GPS and accelerometers) and integrate them with high-frequency meteorological data to analyze animal behavior and environmental stress.
+
+---
+
+## Phase 1: Spatial Cleaning & Movement Metrics
+
+The first script processes the raw sensor data to create a reliable, continuous timeline of animal activity.
+
+* Automatically adjusts timestamps by converting UTC to local time and resolving midnight date rollovers.
+* Cleans spatial data using an iterative 3-layer outlier filter, stripping out impossible GPS jumps that exceed a maximum speed of 84 meters per minute.
+* Extracts advanced 1-minute accelerometer features, including Movement Variation (MV), Signal Magnitude Area (SMA), and signal entropy.
+* Aggregates the cleaned output into 1-minute, 5-minute, and 15-minute intervals, exporting a final combined master dataset for all animals.
+* Produces dual-axis hourly visualizations comparing activity levels against speed and temperature.
+
+---
+
+## Phase 2: Environmental Stress Calculations
+
+The second script merges the cleaned 1-minute tracking dataset with precise weather measurements to compute thermal stress indicators.
+
+* Calculates the Cattle Thermal Heat Index (THI) to evaluate heat stress risk, categorizing each timestamp from Normal to Emergency.
+* Computes metric Wind Chill Temperature (WCT) using the standard calculation:
+
+$$WCT = 13.12 + 0.6215T - 11.362V^{0.16} + 0.396TV^{0.16}$$
+
+
+* Applies the WCT formula strictly when ambient temperature ($T$) is at or below 10°C and wind speed ($V$) exceeds 4.8 km/h.
+* Resamples the weather-enriched 1-minute data into exact 5-minute and 1-hour block averages for long-term trend analysis.
+
+---
+
+## System Requirements
+
+Ensure your environment is set up properly before executing the pipeline.
+
+* Requires the following Python libraries: `pandas`, `numpy`, `utm`, `matplotlib`, and `seaborn`.
+* Assumes all raw tracking `.CSV` files are placed in the configured input directories prior to execution.
+
+Would you like me to draft a requirements.txt file or a folder structure diagram to go alongside this documentation?
