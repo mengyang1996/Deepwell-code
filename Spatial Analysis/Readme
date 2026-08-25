@@ -1,1 +1,61 @@
+# Agricultural Spatial Analysis & Clustering
 
+This script analyzes spatial tracking data (specifically for livestock/cattle) to understand their movement and distribution patterns over time. It takes GPS coordinates from two trial datasets, breaks the map into grids, and runs advanced spatial clustering algorithms to visualize where the animals are spending the most time.
+
+---
+
+## 1. Overview of Features
+
+The script automatically processes the data through three distinct analytical methods:
+
+* **Optimized Hot Spot Analysis (Getis-Ord Gi*):** This statistical method determines if areas with high or low activity are clustered together by chance or if they are statistically significant. It generates maps highlighting "Hot Spots" (reds) and "Cold Spots" (greens) with confidence levels up to 99%.
+* **SKATER Clustering:** (Spatial C(K)luster Analysis by Tree Edge Removal) This algorithm groups adjacent map grids that have similar levels of animal activity into unified clusters.
+* **SCHC Clustering:** (Spatially Constrained Hierarchical Clustering) Similar to SKATER, this groups neighboring grids based on density, allowing for a comparative look at how activity areas are shaped.
+
+### Dynamic Processing
+
+To get a comprehensive view of the data, the script slices the information in a few ways:
+
+* **Time Windows:** It breaks the data down into specific timeframes (Weeks 1-2, Weeks 3-4, Weeks 5-6, Weeks 1-4, and Weeks 1-6) to track how habits change over time.
+* **Grid Sizes:** It divides the physical map into varying square sizes (25m, 50m, 75m, 100m, 125m, and 150m) to view both micro and macro trends.
+* **Cluster Counts:** For SKATER and SCHC, it tests grouping the data into anywhere from 2 to 10 distinct density ranks.
+
+---
+
+## 2. Input Data
+
+The script is hardcoded to read from two specific datasets:
+
+* **Trial 2 (DeepWell):** `DeepWell_Cropped_Buffered_300m_activity.csv`
+* **Trial 1 (Filtered Cattle):** `Filtered_Cattle_No_Hotspot.csv`
+
+**Note:** Both datasets are expected to contain Easting/Northing coordinates (in EPSG:32612 projection) and a datetime column.
+
+---
+
+## 3. Outputs
+
+All results are saved automatically to `/home/kdd1/mtseng/data/Agri/images`.
+
+To prevent overwriting previous results, the script uses **auto-versioning**. Every time you run it, it creates a new output folder (e.g., `v1`, `v2`, `v3`). Inside that version folder, the outputs are organized by:
+
+1. **Dataset Name** (DeepWell or Filtered_Cattle)
+2. **Time Window** (e.g., Week_1-2)
+
+Inside each Time Window folder, you will find:
+
+* A `setting_note.txt` file summarizing the exact parameters of that run (point counts, date ranges, grid sizes).
+* `.png` map images for every combination of grid size, cluster algorithm, and cluster count (e.g., `DeepWell_Week_1-2_50m_n4_SKATER.png`).
+
+---
+
+## 4. Requirements
+
+To run this script, your Python environment must have the following libraries installed:
+
+* `pandas` & `geopandas` (for data and spatial data handling)
+* `shapely` (for building the map grids)
+* `numpy` & `scipy` (for numerical operations)
+* `matplotlib` (for generating and saving the images)
+* `scikit-learn` (`sklearn` - for hierarchical clustering)
+* `libpysal` & `spopt` (for advanced spatial weighting and SKATER clustering)
